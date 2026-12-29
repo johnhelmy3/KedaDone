@@ -1,6 +1,6 @@
 -- Signal Board backend schema (Supabase / Postgres).
 -- Run once in Supabase -> SQL Editor. Safe to re-run.
--- NOT YET RUN against a real project: review, then apply to a test project first.
+-- Applied to project KedaDone (gicanmspibqgplrasyvq) on 2026-12-29 as migrations 01-07.
 -- Rollback: see the "drop" block at the bottom (commented out).
 
 -- 1. profiles: one row per account -------------------------------------------
@@ -115,6 +115,10 @@ grant select, insert, update on public.boards   to authenticated;
 grant select on public.subscriptions to authenticated;
 grant select on public.ai_usage      to authenticated;
 grant all on public.profiles, public.boards, public.subscriptions, public.ai_usage to service_role;
+
+-- 7. Remove privileges Supabase grants by default that the app never needs ----
+revoke truncate, references, trigger on public.profiles, public.boards, public.subscriptions, public.ai_usage from anon, authenticated;
+revoke all on public.profiles, public.boards, public.subscriptions, public.ai_usage from anon;
 
 -- Rollback (removes ALL user data in these tables; back up first):
 -- drop function if exists public.consume_ai_message(uuid, integer);
