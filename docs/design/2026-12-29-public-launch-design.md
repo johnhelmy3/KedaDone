@@ -1,4 +1,4 @@
-# Signal Board: public launch design
+# KedaDone (Signal Board): public launch design
 
 Date: 2026-12-29. Status: draft for John's approval.
 
@@ -37,11 +37,18 @@ Google Play: own account, own private data, built to last.
    notifications so reminders fire when the app is closed.
 7. Languages: Arabic and English, as today.
 
-## Open (John's to set)
-- Free allowance: messages per day.
-- Paid plan: price, and its daily ceiling (a ceiling stops one account running
-  up the bill).
-- App name, if "Signal Board" is taken on Play.
+## Name, allowance and pricing (decided by John, 2026-12-29)
+- App name: KedaDone. Free to download on Google Play.
+- Assistant allowance: 10 messages a day free, 100 a day on the paid plan.
+- Egypt: 59 EGP a month, 590 EGP a year.
+- Other countries: $2.99 a month, $29.99 a year (Claude's suggestion, not yet confirmed).
+- Model: Claude Haiku 5.5 (Claude's call, on cost).
+- Allowances and model are server settings; they change without an app update.
+
+## Name check (2026-12-29)
+- Google Play search for "KedaDone" (Egypt store): no app with that or a similar name.
+- Web search: one unrelated use, "KEDADONE" rechargeable batteries sold in Mexico.
+- Not checked: trademark registers. Not a legal clearance.
 
 ## Non-goals for v1
 iOS, team sharing, web payments.
