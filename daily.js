@@ -25,6 +25,7 @@ ai_ph:'Ask, or tell me what to do...',send:'Send',clear:'Clear chat',thinking:'T
 ai_nokey:'Add your Anthropic API key in More > Assistant first.',ai_empty:'Ask me to plan your day, add tasks, set reminders, log work or draft a handover.',
 chip1:'Plan my day',chip2:"What's overdue?",chip3:"Draft today's handover",chip4:'Prioritise my open tasks',
 tool_add_task:'Task added',tool_complete_task:'Task completed',tool_add_reminder:'Reminder set',tool_add_note:'Note saved',tool_log_work:'Logged',
+m_acct:'Account',c_email:'Email',c_pw:'Password',c_in:'Sign in',c_up:'Create account',c_out:'Sign out',c_outf:'Sign out anyway',c_intro:'Sign in to back up your board and use it on your other devices. Without an account, everything stays on this device only.',c_as:'Signed in as',c_need:'Enter your email and password.',c_wait:'Please wait…',c_confirm:'Check your email and open the confirmation link, then sign in here.',c_conflict:'This device and your account hold different boards. Choose which one to keep; the other one is replaced.',c_mine:'Keep this device',c_cloud:'Use account copy',c_retry:'Try again',c_unsynced:'Some changes have not reached your account yet. Signing out now removes them from this device.',c_out_note:'Signing out removes your board from this device. It stays in your account.',c_off:'Accounts are not available right now.',c_sv_syncing:'Syncing…',c_sv_synced:'Synced',c_sv_offline:'Saved on this device, will sync when online',c_sv_conflict:'Sync needs your choice',
 m_lang:'Language',m_notif:'Notifications',notif_btn:'Enable notifications',notif_note:'Reminders alert you while the app is open or was used recently. They cannot wake a fully closed app.',
 st_granted:'On',st_denied:'Blocked in browser settings',st_default:'Not enabled',st_none:'Not supported here',
 m_ai:'Assistant',ai_key:'Anthropic API key',ai_model:'Model',save:'Save',saved:'Saved',ai_privacy:'The key stays on this device. Your tasks, notes and log are sent to Anthropic when you chat.',
@@ -45,6 +46,7 @@ ai_ph:'اسأل، أو قل لي ماذا أفعل...',send:'إرسال',clear:'
 ai_nokey:'أضف مفتاح Anthropic API من المزيد > المساعد أولاً.',ai_empty:'اطلب مني تخطيط يومك، إضافة مهام، ضبط تذكيرات، تسجيل عمل أو صياغة تسليم.',
 chip1:'خطّط يومي',chip2:'ما المتأخر؟',chip3:'اكتب تسليم اليوم',chip4:'رتّب أولويات مهامي المفتوحة',
 tool_add_task:'تمت إضافة مهمة',tool_complete_task:'تم إكمال مهمة',tool_add_reminder:'تم ضبط تذكير',tool_add_note:'تم حفظ ملاحظة',tool_log_work:'تم التسجيل',
+m_acct:'الحساب',c_email:'البريد الإلكتروني',c_pw:'كلمة المرور',c_in:'تسجيل الدخول',c_up:'إنشاء حساب',c_out:'تسجيل الخروج',c_outf:'تسجيل الخروج على أي حال',c_intro:'سجّل الدخول لحفظ نسخة من لوحتك واستخدامها على أجهزتك الأخرى. بدون حساب يبقى كل شيء على هذا الجهاز فقط.',c_as:'مسجّل الدخول باسم',c_need:'أدخل بريدك الإلكتروني وكلمة المرور.',c_wait:'يرجى الانتظار…',c_confirm:'افتح رابط التأكيد المرسل إلى بريدك الإلكتروني، ثم سجّل الدخول هنا.',c_conflict:'اللوحة على هذا الجهاز تختلف عن اللوحة في حسابك. اختر أيهما تحتفظ بها؛ وسيتم استبدال الأخرى.',c_mine:'احتفظ بلوحة هذا الجهاز',c_cloud:'استخدم نسخة الحساب',c_retry:'أعد المحاولة',c_unsynced:'بعض التغييرات لم تصل إلى حسابك بعد. تسجيل الخروج الآن يحذفها من هذا الجهاز.',c_out_note:'تسجيل الخروج يزيل لوحتك من هذا الجهاز، وتبقى محفوظة في حسابك.',c_off:'الحسابات غير متاحة حالياً.',c_sv_syncing:'جارٍ المزامنة…',c_sv_synced:'تمت المزامنة',c_sv_offline:'محفوظ على هذا الجهاز، وستتم المزامنة عند الاتصال',c_sv_conflict:'المزامنة تحتاج اختيارك',
 m_lang:'اللغة',m_notif:'الإشعارات',notif_btn:'تفعيل الإشعارات',notif_note:'التذكيرات تنبّهك أثناء فتح التطبيق أو استخدامه مؤخراً. لا يمكنها تشغيل تطبيق مغلق تماماً.',
 st_granted:'مفعّلة',st_denied:'محظورة من إعدادات المتصفح',st_default:'غير مفعّلة',st_none:'غير مدعومة هنا',
 m_ai:'المساعد',ai_key:'مفتاح Anthropic API',ai_model:'النموذج',save:'حفظ',saved:'تم الحفظ',ai_privacy:'يبقى المفتاح على هذا الجهاز. مهامك وملاحظاتك وسجلك تُرسل إلى Anthropic عند المحادثة.',
@@ -189,10 +191,24 @@ return '<div class="dl dl-chat">'+(m||'<p class="mut">'+t('ai_empty')+'</p>')+(S
 +(S.chat.length?'':'<div class="chips">'+[1,2,3,4].map(function(i){return '<button class="chip" data-d="chip" data-id="'+i+'">'+t('chip'+i)+'</button>'}).join('')+'</div>')
 +'<div class="dl-compose"><textarea id="dl-ai" data-keep="1" rows="2" placeholder="'+esc(t('ai_ph'))+'"></textarea><div class="dl-btns" style="margin:6px 0 0"><button data-d="aisend" '+(S.busy?'disabled':'')+'>'+t('send')+'</button>'+(S.chat.length?'<button class="xs" data-d="aiclear">'+t('clear')+'</button>':'')+'</div></div></div>'}
 
+/* ---------- Account (cloud sync; engine lives in cloud.js) ---------- */
+function acctV(){var c=window.CLOUD;if(!c)return '<p class="mut" style="margin:0">'+esc(t('c_off'))+'</p>';var s=c.state(),h='';
+if(!s.email){h+='<p class="mut" style="margin:0 0 8px">'+esc(t('c_intro'))+'</p>';
+if(s.status==='needs_confirm')h+='<p class="hint">'+esc(t('c_confirm'))+'</p>';
+if(s.status==='error'&&s.message)h+='<p class="hint" style="color:var(--text-danger)">'+esc(s.message)+'</p>';
+if(S.cmsg)h+='<p class="hint">'+esc(S.cmsg)+'</p>';
+h+='<label class="mut">'+t('c_email')+'</label><input id="dl-ce" data-keep="1" type="email" autocomplete="email" dir="ltr" style="width:100%"><label class="mut">'+t('c_pw')+'</label><input id="dl-cp" data-keep="1" type="password" autocomplete="current-password" dir="ltr" style="width:100%">';
+h+='<div class="dl-btns"><button data-d="c_in" '+(S.cbusy?'disabled':'')+'>'+t('c_in')+'</button><button data-d="c_up" '+(S.cbusy?'disabled':'')+'>'+t('c_up')+'</button>'+(S.cbusy?'<span class="mut">'+esc(t('c_wait'))+'</span>':'')+'</div>';return h}
+h+='<div class="dl-row"><div class="dl-main">'+esc(t('c_as'))+' <span dir="ltr">'+esc(s.email)+'</span></div><span class="mut">'+esc(t('c_sv_'+s.status))+'</span></div>';
+if(s.status==='conflict')h+='<p class="hint">'+esc(t('c_conflict'))+'</p><div class="dl-btns"><button data-d="c_mine">'+t('c_mine')+'</button><button data-d="c_cloud">'+t('c_cloud')+'</button></div>';
+if(s.status==='offline')h+='<div class="dl-btns"><button data-d="c_retry">'+t('c_retry')+'</button></div>';
+if(S.cforce)h+='<p class="hint" style="color:var(--text-danger)">'+esc(t('c_unsynced'))+'</p><div class="dl-btns"><button data-d="c_outf">'+t('c_outf')+'</button></div>';
+else h+='<div class="dl-btns"><button class="xs" data-d="c_out">'+t('c_out')+'</button></div><p class="hint">'+esc(t('c_out_note'))+'</p>';
+return h}
 /* ---------- More ---------- */
 function notifState(){return 'Notification' in window?Notification.permission:'none'}
 function moreV(){var ns=notifState();
-return '<div class="dl"><h3>'+t('m_lang')+'</h3><div class="card dl-card"><div class="dl-btns" style="margin:0"><button class="'+(LANG==='en'?'on sm':'')+'" data-d="setlang" data-id="en">English</button><button class="'+(LANG==='ar'?'on sm':'')+'" data-d="setlang" data-id="ar">العربية</button></div><p class="hint">'+esc(t('rtl_note'))+'</p></div>'
+return '<div class="dl"><h3>'+t('m_acct')+'</h3><div class="card dl-card">'+acctV()+'</div><h3>'+t('m_lang')+'</h3><div class="card dl-card"><div class="dl-btns" style="margin:0"><button class="'+(LANG==='en'?'on sm':'')+'" data-d="setlang" data-id="en">English</button><button class="'+(LANG==='ar'?'on sm':'')+'" data-d="setlang" data-id="ar">العربية</button></div><p class="hint">'+esc(t('rtl_note'))+'</p></div>'
 +'<h3>'+t('m_notif')+'</h3><div class="card dl-card"><div class="dl-row"><div class="dl-main">'+esc(t('st_'+ns))+'</div>'+(ns==='default'?'<button data-d="notif">'+t('notif_btn')+'</button>':'')+'</div><p class="hint">'+esc(t('notif_note'))+'</p></div>'
 +'<h3>'+t('m_ai')+'</h3><div class="card dl-card"><label class="mut">'+t('ai_key')+'</label><input id="dl-key" type="password" autocomplete="off" placeholder="sk-ant-..." value="'+esc(getKey())+'" style="width:100%"><label class="mut">'+t('ai_model')+'</label><select id="dl-mod" style="width:100%">'+['claude-sonnet-5-5','claude-haiku-5-5'].map(function(m){return '<option '+(getModel()===m?'selected':'')+'>'+m+'</option>'}).join('')+'</select><div class="dl-btns"><button data-d="aikey">'+t('save')+'</button><span class="mut" id="dl-km">'+esc(S.msg)+'</span></div><p class="hint">'+esc(t('ai_privacy'))+'</p></div>'
 +'<h3>'+t('m_hab')+'</h3><div class="card dl-card">'+D.habits.map(function(h){return '<div class="dl-row"><div class="dl-main">'+esc(h.n)+(h.time?' <span class="mut">'+esc(h.time)+'</span>':'')+'</div><button class="xs" data-d="hdel" data-id="'+esc(h.id)+'">'+t('del')+'</button></div>'}).join('')+'<div class="dl-add"><input id="dl-hn" data-keep="1" type="text" placeholder="'+esc(t('hab_name'))+'" style="flex:1;min-width:0"><input id="dl-ht" data-keep="1" type="time" aria-label="'+esc(t('hab_time'))+'"><button data-d="hadd">'+t('add')+'</button></div></div>'
@@ -254,6 +270,11 @@ else if(a==='aisend'){var ai=$('dl-ai'),tx2=ai?ai.value:'';if(ai)ai.value='';KEE
 else if(a==='chip'){aiSend(t('chip'+id))}
 else if(a==='aiclear'){S.chat=[];S.err='';persistChat();draw()}
 else if(a==='aikey'){lsSet(KEYK,val('dl-key').trim());lsSet(MODK,val('dl-mod'));S.msg=t('saved');var km=$('dl-km');km&&(km.textContent=S.msg)}
+else if(a==='c_in'||a==='c_up'){var cem=val('dl-ce').trim(),cpw=val('dl-cp');if(!window.CLOUD)return;if(!cem||!cpw){S.cmsg=t('c_need');draw();return}S.cmsg='';S.cbusy=true;draw();CLOUD[a==='c_in'?'signIn':'signUp'](cem,cpw).then(function(r){S.cbusy=false;if(r&&r.ok)KEEP={};var cp=$('dl-cp');if(cp)cp.value='';KEEP['dl-cp']='';draw()},function(){S.cbusy=false;draw()})}
+else if(a==='c_out'){window.CLOUD&&CLOUD.signOut().then(function(r){S.cforce=!(r&&r.ok);draw()})}
+else if(a==='c_outf'){window.CLOUD&&CLOUD.signOut({force:true}).then(function(){S.cforce=false;draw()})}
+else if(a==='c_mine'||a==='c_cloud'){window.CLOUD&&CLOUD.resolve(a==='c_mine'?'mine':'cloud').then(function(){draw()})}
+else if(a==='c_retry'){window.CLOUD&&CLOUD.retry().then(function(){draw()})}
 else if(a==='notif'){try{Notification.requestPermission().then(function(){draw()})}catch(x){}}});
 document.addEventListener('change',function(e){if(!inApp(e))return;var el=e.target,a=el.dataset&&el.dataset.d,id=el.dataset&&el.dataset.id;if(!a)return;
 if(a==='tchk'){var x=find(id);if(x){setDone(x,el.checked);commit()}}

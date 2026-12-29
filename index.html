@@ -76,6 +76,11 @@ input[type=checkbox]{width:16px;height:16px}
 </style></head><body><div class="wrap">
 <div class="sb" id="app"></div></div>
 <input type="file" id="ifile" accept=".json,application/json" hidden>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="sync-core.js"></script>
+<script src="cloud.js"></script>
+<script src="cloud-supabase.js"></script>
 <script src="daily.js"></script>
 <script>
 /* ====== CONFIG: edit this block to customize the board ====== */
@@ -91,6 +96,7 @@ team:[],
 filters:[{id:'od',n:'Overdue',f:t=>od(t)},{id:'blk',n:'Blocked',f:t=>t.st==='blocked'},{id:'wo',n:'WO tasks',f:t=>!!t.ref},{id:'hi',n:'High priority',f:t=>t.pri==='High'}],
 cols:{ref:true,own:true,pri:true,due:true}};
 /* ====== end of config ====== */
+const C0=JSON.stringify({title:C.title,cats:C.cats,sts:C.sts,team:C.team,cols:C.cols});
 let T=[],ARCH=[];
 const LK='signal-board-v2',OLDK='signal-board-state-v1';
 let SV='Loading…',REF=null,MODE='',loaded=false,saveT=null,saving=false,again=false;
@@ -107,13 +113,22 @@ function applyData(d){if(d&&Array.isArray(d.areas))d=convertOld(d);if(!d||!Array
 function payload(){return{cfg:{title:C.title,cats:C.cats,sts:C.sts,cols:C.cols,team:C.team},tasks:T,arch:ARCH,daily:window.DL?DL.data():undefined,rev:Date.now()}}
 function setSV(m){SV=m;const e=document.getElementById('sv');if(e)e.textContent=m}
 function unwrap(r){if(!r)return null;if(typeof r.exists==='boolean'&&!r.exists)return null;if(typeof r.data==='function')return r.data();if(r.data&&typeof r.data==='object'&&'tasks' in r.data)return r.data;return r}
-function save(){if(!loaded)return;if(MODE==='local'){try{localStorage.setItem(LK,JSON.stringify(payload()));setSV('Saved on this device')}catch(e){setSV('Save failed')}return}
+function save(){if(!loaded)return;if(MODE==='local'){try{localStorage.setItem(LK,JSON.stringify(payload()));setSV('Saved on this device');window.CLOUD&&CLOUD.noteChange()}catch(e){setSV('Save failed')}return}
 if(MODE!=='db')return;setSV('Saving…');clearTimeout(saveT);saveT=setTimeout(doSave,500)}
 async function doSave(){if(saving){again=true;return}saving=true;try{await REF.set(payload());setSV('Saved')}catch(e){setSV('Save failed')}saving=false;if(again){again=false;save()}}
 function commit(){save();draw()}
 async function init(){let db=null;try{if(window.claude&&window.claude.use)db=await window.claude.use('db')}catch(e){}
 if(db){try{REF=db.doc('board/main');const r=await Promise.race([REF.get(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),10000))]);applyData(unwrap(r));MODE='db';loaded=true;setSV('Saved');draw()}catch(e){REF=null;setSV('Could not load: changes will not be saved')}return}
-try{const raw=localStorage.getItem(LK);if(raw){applyData(JSON.parse(raw))}else{const old=localStorage.getItem(OLDK);if(old){applyData(JSON.parse(old));localStorage.setItem(LK,JSON.stringify(payload()))}}MODE='local';loaded=true;setSV('Saved on this device');draw()}catch(e){setSV('Not saving: storage is blocked')}}
+try{const raw=localStorage.getItem(LK);if(raw){applyData(JSON.parse(raw))}else{const old=localStorage.getItem(OLDK);if(old){applyData(JSON.parse(old));localStorage.setItem(LK,JSON.stringify(payload()))}}MODE='local';loaded=true;setSV('Saved on this device');draw();startCloud()}catch(e){setSV('Not saving: storage is blocked')}}
+/* ====== account + cloud sync (local mode only; see cloud.js) ====== */
+function boardEmpty(p){const d=(p&&p.daily)||{};return !p||(!(p.tasks||[]).length&&!(p.arch||[]).length&&!(d.habits||[]).length&&!(d.reminders||[]).length&&!(d.notes||[]).length&&!(d.log||[]).length)}
+function cloudApply(d){if(!applyData(d))return;try{localStorage.setItem(LK,JSON.stringify(payload()))}catch(e){}draw()}
+function cloudReset(){T=[];ARCH=[];Object.assign(C,JSON.parse(C0));if(window.DL){DL.load();DL._t.S.chat=[]}try{localStorage.setItem(LK,JSON.stringify(payload()));localStorage.removeItem('sb-ai-chat')}catch(e){}draw()}
+function startCloud(){try{const k=window.KD_CONFIG||{};if(!k.supabaseUrl||!k.supabaseKey||!window.supabase||!window.createCloud||!window.KDSupabase)return;
+const cl=window.supabase.createClient(k.supabaseUrl,k.supabaseKey);
+window.CLOUD=createCloud({auth:KDSupabase.auth(cl),remote:KDSupabase.remote(cl),store:{get:x=>localStorage.getItem(x),set:(x,v)=>localStorage.setItem(x,v),remove:x=>localStorage.removeItem(x)},
+getLocal:payload,isEmpty:boardEmpty,applyRemote:cloudApply,resetLocal:cloudReset,onState:s=>{if(s.email&&window.DL)setSV(DL.t('c_sv_'+s.status));if(V==='more')draw()}});
+CLOUD.start();window.addEventListener('online',()=>CLOUD.retry())}catch(e){window.CLOUD=null}}
 /* ====== state ====== */
 let THEME='light';try{THEME=localStorage.getItem('sb-theme')==='dark'?'dark':'light'}catch(e){}
 function applyTheme(){document.documentElement.setAttribute('data-theme',THEME)}applyTheme();

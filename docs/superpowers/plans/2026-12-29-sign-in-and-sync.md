@@ -68,11 +68,11 @@ Decision table (first matching row wins):
 | same user | > base | dirty | `ask` |
 | same user | < base | | `ask` |
 
-- [ ] **Step 1:** Write `tests/sync-core.test.js` with one test per table row (10 tests), asserting the exact result string.
-- [ ] **Step 2:** Run `node --test tests/` and confirm they fail (module missing).
-- [ ] **Step 3:** Implement `decide` in `sync-core.js`.
-- [ ] **Step 4:** Run `node --test tests/`; expect 10 passing.
-- [ ] **Step 5:** Commit.
+- [x] **Step 1:** Write `tests/sync-core.test.js` with one test per table row (10 tests), asserting the exact result string.
+- [x] **Step 2:** Run `node --test tests/*.test.js` and confirm they fail (module missing).
+- [x] **Step 3:** Implement `decide` in `sync-core.js`.
+- [x] **Step 4:** Run `node --test tests/*.test.js`; expect 10 passing.
+- [x] **Step 5:** Commit.
 
 ### Task 2: Sync engine
 
@@ -85,12 +85,12 @@ Decision table (first matching row wins):
   - `deps.remote`: `{fetch(uid): Promise<{data,version}|null>, insert(uid,data): Promise<number>, update(uid,data,base): Promise<number|null>}` (`update` returns the new version, or `null` when the stored version is no longer `base`). Network failure = rejected promise.
   - `deps.store`: `{get(k), set(k,v), remove(k)}` (string values)
   - `deps.getLocal(): object`, `deps.isEmpty(payload): boolean`, `deps.applyRemote(data)`, `deps.resetLocal()`, `deps.onState(state)`
-  - `cloud.start()`, `cloud.signIn(email,pw)`, `cloud.signUp(email,pw)`, `cloud.signOut({force})`, `cloud.noteChange()`, `cloud.flush()`, `cloud.resolve('mine'|'cloud')`, `cloud.state()`
+  - `cloud.start()`, `cloud.signIn(email,pw)`, `cloud.signUp(email,pw)`, `cloud.signOut({force})`, `cloud.noteChange()`, `cloud.flush()`, `cloud.resolve('mine'|'cloud')`, `cloud.retry()`, `cloud.state()`
   - `state = {status:'signed_out'|'syncing'|'synced'|'offline'|'conflict'|'needs_confirm'|'error', email:string, message:string}`
 - Storage keys: `kd-sync` = JSON `{uid, base, dirty}`; `kd-backup` = JSON of the last local board that was replaced.
 - `noteChange()` sets `dirty` and schedules `flush()` after 1500 ms; `flush()` pushes with `remote.update(uid, local, base)`.
 
-- [ ] **Step 1:** Write `tests/cloud.test.js` using in-memory fakes for `auth`, `remote`, `store`. Tests:
+- [x] **Step 1:** Write `tests/cloud.test.js` using in-memory fakes for `auth`, `remote`, `store`. Tests:
   - first sign-in, no cloud row: local board is inserted, meta = `{uid, base:1, dirty:false}`, status `synced`
   - sign-in on an empty device: cloud board is applied locally, base = cloud version
   - local never synced + cloud row exists: status `conflict`; `resolve('cloud')` stashes local in `kd-backup` then applies cloud; `resolve('mine')` overwrites cloud and bumps version
@@ -102,10 +102,10 @@ Decision table (first matching row wins):
   - clean `signOut()`: pushes nothing, `resetLocal` called, `kd-sync` removed, status `signed_out`
   - Review Focus 5: `signUp` returning `needsConfirm`: status `needs_confirm`, no remote calls
   - `signIn` with wrong password: status `error`, message from auth, no remote calls
-- [ ] **Step 2:** Run `node --test tests/`; confirm the new tests fail.
-- [ ] **Step 3:** Implement `createCloud` in `cloud.js`.
-- [ ] **Step 4:** Run `node --test tests/`; all pass.
-- [ ] **Step 5:** Commit.
+- [x] **Step 2:** Run `node --test tests/*.test.js`; confirm the new tests fail.
+- [x] **Step 3:** Implement `createCloud` in `cloud.js`.
+- [x] **Step 4:** Run `node --test tests/*.test.js`; all pass.
+- [x] **Step 5:** Commit.
 
 ### Task 3: Wire into the app
 
@@ -116,14 +116,14 @@ Decision table (first matching row wins):
 - Produces: `window.CLOUD` (the engine instance) or `null` when config is empty or the library failed to load.
 - `cloud-supabase.js`: `supabaseAuth(client)` and `supabaseRemote(client)` returning the Task 2 shapes. `remote.update` uses `.update({data, version: base+1, updated_at}).eq('user_id', uid).eq('version', base).select('version')` and returns `null` on zero rows.
 
-- [ ] **Step 1:** Vendor supabase-js UMD (`npm pack @supabase/supabase-js`, copy `dist/umd/supabase.js` and the licence). Record the version in the commit message.
-- [ ] **Step 2:** `config.js` with the KedaDone project URL and publishable key.
-- [ ] **Step 3:** `cloud-supabase.js` adapters.
-- [ ] **Step 4:** `index.html`: add script tags before `daily.js`; at the end of the local branch of `init()` create `window.CLOUD` and call `start()`; in `save()` local branch call `CLOUD && CLOUD.noteChange()`; `applyRemote` = `applyData` + write localStorage + `draw()` without calling `noteChange`; `resetLocal` = restore the default blank board.
-- [ ] **Step 5:** Account card at the top of `setV()`: email, password, "Sign in", "Create account"; when signed in: email, sync status, "Sign out"; in `conflict`: "Keep this device" / "Use cloud copy"; when sign-out is refused: "Sign out anyway". Click handlers `data-a="ci"|"cu"|"co"|"cof"|"cm"|"cc2"`. Strings via `DL.t()`; add EN + AR keys to `daily.js`.
-- [ ] **Step 6:** `sw.js`: add the four new files to `ASSETS`; cache name `signal-board-v4`.
-- [ ] **Step 7:** Verify: `node --test tests/` passes; the inline script of `index.html` and each new `.js` pass `node --check`; with `KD_CONFIG` emptied, `window.CLOUD` is `null` and the Account card shows "not configured".
-- [ ] **Step 8:** Commit.
+- [x] **Step 1:** Vendor supabase-js UMD (`npm pack @supabase/supabase-js`, copy `dist/umd/supabase.js` and the licence). Record the version in the commit message.
+- [x] **Step 2:** `config.js` with the KedaDone project URL and publishable key.
+- [x] **Step 3:** `cloud-supabase.js` adapters.
+- [x] **Step 4:** `index.html`: add script tags before `daily.js`; at the end of the local branch of `init()` create `window.CLOUD` and call `start()`; in `save()` local branch call `CLOUD && CLOUD.noteChange()`; `applyRemote` = `applyData` + write localStorage + `draw()` without calling `noteChange`; `resetLocal` = restore the default blank board.
+- [x] **Step 5:** Account card at the top of the More screen (`moreV()` in `daily.js`, which is already bilingual): email, password, "Sign in", "Create account"; when signed in: email, sync status, "Sign out"; in `conflict`: "Keep this device" / "Use account copy"; when offline: "Try again"; when sign-out is refused: "Sign out anyway". Click handlers `data-d="c_in"|"c_up"|"c_out"|"c_outf"|"c_mine"|"c_cloud"|"c_retry"`. EN + AR strings in `daily.js`.
+- [x] **Step 6:** `sw.js`: add the new files to `ASSETS`; cache name `signal-board-v4`; ignore requests to other origins so account-server responses are never served from cache.
+- [x] **Step 7:** Verify: `node --test tests/*.test.js` passes, including `tests/page.test.js`, which drives the real `index.html` in jsdom against a fake server (`npm i jsdom`; skipped without it); the inline script of `index.html` and each new `.js` pass `node --check`; with `KD_CONFIG` emptied, `window.CLOUD` is `null` and the Account card shows "not configured".
+- [x] **Step 8:** Commit.
 
 ### Task 4: Live check (needs John; after merge to `main`)
 

@@ -1,5 +1,5 @@
-var CACHE_NAME = 'signal-board-v3';
-var ASSETS = ['./index.html', './daily.js', './manifest.json', './icon-192.png', './icon-512.png'];
+var CACHE_NAME = 'signal-board-v4';
+var ASSETS = ['./index.html', './daily.js', './config.js', './sync-core.js', './cloud.js', './cloud-supabase.js', './vendor/supabase.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function(event){
   event.waitUntil(
@@ -20,6 +20,8 @@ self.addEventListener('activate', function(event){
 // Network first so a new version of the page shows up on the next load; cache is the offline fallback.
 self.addEventListener('fetch', function(event){
   if (event.request.method !== 'GET') return;
+  // Only this app's own files. Requests to the account server must never be answered from cache.
+  if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
     fetch(event.request).then(function(resp){
       var respClone = resp.clone();
