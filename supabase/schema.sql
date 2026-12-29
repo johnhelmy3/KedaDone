@@ -105,6 +105,17 @@ $$;
 revoke all on function public.consume_ai_message(uuid, integer) from public, anon, authenticated;
 grant execute on function public.consume_ai_message(uuid, integer) to service_role;
 
+-- 6. Explicit API access -----------------------------------------------------
+-- The project is created with "Grant API access to new tables automatically"
+-- OFF, so nothing is reachable from the app unless granted here.
+-- Row level security above still limits every user to their own rows.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update on public.boards   to authenticated;
+grant select on public.subscriptions to authenticated;
+grant select on public.ai_usage      to authenticated;
+grant all on public.profiles, public.boards, public.subscriptions, public.ai_usage to service_role;
+
 -- Rollback (removes ALL user data in these tables; back up first):
 -- drop function if exists public.consume_ai_message(uuid, integer);
 -- drop table if exists public.ai_usage, public.subscriptions, public.boards, public.profiles;
